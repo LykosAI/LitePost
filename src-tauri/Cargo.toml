@@ -40,6 +40,8 @@ tauri-plugin-updater = "=3.0.0-alpha.3"
 # WebKitGTK is too slow for this UI, so Linux ships Chromium. Other platforms use the system webview.
 [target.'cfg(target_os = "linux")'.dependencies]
 tauri-runtime-cef = "=3.0.0-alpha.8"
+raw-window-handle = "0.6"
+x11-dl = "2.21"
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 tauri-runtime-wry = "=3.0.0-alpha.7"

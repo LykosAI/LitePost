@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { TitleBar } from "./components/Titlebar"
+import { LinuxWindowDrag } from "./components/LinuxWindowDrag"
 import { TabBar } from "./components/TabBar"
 import { useTabs } from "./hooks/useTabs"
 import { useUrlParams } from "./hooks/useUrlParams"
@@ -296,6 +297,7 @@ function App() {
           className: 'bg-card border-border/40 text-foreground shadow-xl backdrop-blur-xl',
         }}
       />
+      <LinuxWindowDrag />
       <div className="h-full flex flex-col bg-background text-foreground min-w-0">
         <TitleBar
           currentRequest={currentTab}

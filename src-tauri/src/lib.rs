@@ -4,6 +4,8 @@ mod network_utils;
 mod oauth;
 mod streaming;
 mod websocket;
+#[cfg(target_os = "linux")]
+mod x11_drag;
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -57,6 +59,8 @@ pub fn run() {
             websocket::ws_connect,
             websocket::ws_send,
             websocket::ws_disconnect,
+            #[cfg(target_os = "linux")]
+            x11_drag::start_x11_drag,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
