@@ -1,8 +1,11 @@
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use serde::Deserialize;
 use std::os::raw::{c_long, c_ulong};
-use tauri::WebviewWindow;
-use tauri_runtime_cef::{cef, WebviewCefExt};
+use tauri::{Manager, WebviewWindow, Window, WindowEvent};
+use tauri_runtime_cef::{
+    cef::{self, ImplBrowser, ImplBrowserHost},
+    WebviewCefExt,
+};
 use x11_dl::xlib;
 
 /// What a drag does to the window. The values are the `_NET_WM_MOVERESIZE` directions.
@@ -100,6 +103,51 @@ fn request_drag(window: c_ulong, action: DragAction) {
             xlib::SubstructureRedirectMask | xlib::SubstructureNotifyMask,
             &mut event,
         );
+        (xlib.XFlush)(display);
+    }
+}
+
+/// Passes keyboard focus on to the page when the window gets it.
+///
+/// The window manager focuses the GTK window, but keys only reach the page while Chromium's own
+/// X11 window has the focus.
+pub fn focus_page(window: &Window, event: &WindowEvent) {
+    if !matches!(event, WindowEvent::Focused(true)) {
+        return;
+    }
+    let Some(webview) = window.get_webview_window(window.label()) else {
+        return;
+    };
+    let result = webview.with_cef_webview(|webview| {
+        let Some(host) = webview.browser().host() else {
+            return;
+        };
+        host.set_focus(1);
+        set_x11_focus(host.window_handle() as c_ulong);
+    });
+    if let Err(error) = result {
+        eprintln!("Could not focus the page: {error}");
+    }
+}
+
+fn set_x11_focus(window: c_ulong) {
+    let Ok(xlib) = xlib::Xlib::open() else {
+        return;
+    };
+    let display = cef::get_xdisplay() as *mut xlib::Display;
+    if display.is_null() || window == 0 {
+        return;
+    }
+
+    unsafe {
+        // X rejects focusing a window that isn't on screen, such as a minimized one.
+        let mut attributes = std::mem::zeroed();
+        if (xlib.XGetWindowAttributes)(display, window, &mut attributes) == 0
+            || attributes.map_state != xlib::IsViewable
+        {
+            return;
+        }
+        (xlib.XSetInputFocus)(display, window, xlib::RevertToParent, xlib::CurrentTime);
         (xlib.XFlush)(display);
     }
 }

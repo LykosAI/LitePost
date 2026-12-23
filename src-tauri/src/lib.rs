@@ -5,7 +5,7 @@ mod oauth;
 mod streaming;
 mod websocket;
 #[cfg(target_os = "linux")]
-mod x11_drag;
+mod x11_window;
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -37,8 +37,11 @@ pub fn run() {
     #[cfg(not(target_os = "linux"))]
     let runtime = tauri_runtime_wry::Wry::default();
 
-    tauri::Builder::default()
-        .runtime(runtime)
+    let builder = tauri::Builder::default().runtime(runtime);
+    #[cfg(target_os = "linux")]
+    let builder = builder.on_window_event(x11_window::focus_page);
+
+    builder
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_fs::init())
@@ -60,7 +63,7 @@ pub fn run() {
             websocket::ws_send,
             websocket::ws_disconnect,
             #[cfg(target_os = "linux")]
-            x11_drag::start_x11_drag,
+            x11_window::start_x11_drag,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
