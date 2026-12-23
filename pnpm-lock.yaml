@@ -63,26 +63,26 @@ importers:
         specifier: ^1.1.7
         version: 1.1.7(@types/react-dom@18.3.5(@types/react@18.3.18))(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@tauri-apps/api':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: 3.0.0-alpha.4
+        version: 3.0.0-alpha.4
       '@tauri-apps/plugin-fs':
-        specifier: ~2
-        version: 2.2.0
+        specifier: 3.0.0-alpha.3
+        version: 3.0.0-alpha.3
       '@tauri-apps/plugin-http':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: 3.0.0-alpha.3
+        version: 3.0.0-alpha.3
       '@tauri-apps/plugin-opener':
-        specifier: ^2
-        version: 2.2.5
+        specifier: 3.0.0-alpha.3
+        version: 3.0.0-alpha.3
       '@tauri-apps/plugin-process':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: 3.0.0-alpha.3
+        version: 3.0.0-alpha.3
       '@tauri-apps/plugin-store':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: 3.0.0-alpha.3
+        version: 3.0.0-alpha.3
       '@tauri-apps/plugin-updater':
-        specifier: ~2.3.1
-        version: 2.3.1
+        specifier: 3.0.0-alpha.3
+        version: 3.0.0-alpha.3
       '@types/react-syntax-highlighter':
         specifier: ^15.5.13
         version: 15.5.13
@@ -127,8 +127,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.8.0(jiti@1.21.7))
       '@tauri-apps/cli':
-        specifier: ^2.2.5
-        version: 2.2.5
+        specifier: 3.0.0-alpha.7
+        version: 3.0.0-alpha.7
       '@testing-library/jest-dom':
         specifier: ^6.6.3
         version: 6.6.3
@@ -1474,91 +1474,97 @@ packages:
   '@shikijs/vscode-textmate@10.0.2':
     resolution: {integrity: sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg==}
 
-  '@tauri-apps/api@2.2.0':
-    resolution: {integrity: sha512-R8epOeZl1eJEl603aUMIGb4RXlhPjpgxbGVEaqY+0G5JG9vzV/clNlzTeqc+NLYXVqXcn8mb4c5b9pJIUDEyAg==}
+  '@tauri-apps/api@3.0.0-alpha.4':
+    resolution: {integrity: sha512-2+vXN7dCZZLW/YVnAQjm+DWEVt9KLPWAT5dVWbLJRPIZYiaBaaIX8OiiX//13V26LOKIPVvoghmbdB2V4OsqHg==}
 
-  '@tauri-apps/cli-darwin-arm64@2.2.5':
-    resolution: {integrity: sha512-qdPmypQE7qj62UJy3Wl/ccCJZwsv5gyBByOrAaG7u5c/PB3QSxhNPegice2k4EHeIuApaVJOoe/CEYVgm/og2Q==}
+  '@tauri-apps/cli-darwin-arm64@3.0.0-alpha.7':
+    resolution: {integrity: sha512-li1yv7mlALexupmJXfHOzua4yd7Lnkg9ApLHdEL9gf0yvQ1buQLfHZVBQstFLCM84eaHzZvdte5MiYb5iI6IUQ==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tauri-apps/cli-darwin-x64@2.2.5':
-    resolution: {integrity: sha512-8JVlCAb2c3n0EcGW7n/1kU4Rq831SsoLDD/0hNp85Um8HGIH2Mg/qos/MLOc8Qv2mOaoKcRKf4hd0I1y0Rl9Cg==}
+  '@tauri-apps/cli-darwin-x64@3.0.0-alpha.7':
+    resolution: {integrity: sha512-R2Jt3hyXdtoMx5YH3f9QXQlo2/PdtaauF/HnE9hP64vSVbNUSzpIWHEEE2XWtQ1E9vr2tJPxCDW9IUgnus7a6Q==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [darwin]
 
-  '@tauri-apps/cli-linux-arm-gnueabihf@2.2.5':
-    resolution: {integrity: sha512-mzxQCqZg7ljRVgekPpXQ5TOehCNgnXh/DNWU6kFjALaBvaw4fGzc369/hV94wOt29htNFyxf8ty2DaQaYljEHw==}
+  '@tauri-apps/cli-linux-arm-gnueabihf@3.0.0-alpha.7':
+    resolution: {integrity: sha512-g8UyOi88UBk3yogY3TqBEJbSLrq7FDgBzulyds404NMXEfX98ObkjEuLqkPQpqbalKDAfe93ZCJCTyk1308/6A==}
     engines: {node: '>= 10'}
     cpu: [arm]
     os: [linux]
 
-  '@tauri-apps/cli-linux-arm64-gnu@2.2.5':
-    resolution: {integrity: sha512-M9nkzx5jsSJSNpp7aSza0qv0/N13SUNzH8ysYSZ7IaCN8coGeMg2KgQ5qC6tqUVij2rbg8A/X1n0pPo/gtLx0A==}
+  '@tauri-apps/cli-linux-arm64-gnu@3.0.0-alpha.7':
+    resolution: {integrity: sha512-dxl819Bu7N8bEP/qx78Y65w75jxyKv3ROIAqQtpfy40yUCkj1pesc0NXBx3FCiMXqi1MQFFN1OiXYGluOI4fKw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
 
-  '@tauri-apps/cli-linux-arm64-musl@2.2.5':
-    resolution: {integrity: sha512-tFhZu950HNRLR1RM5Q9Xj5gAlA6AhyyiZgeoXGFAWto+s2jpWmmA3Qq2GUxnVDr7Xui8PF4UY5kANDIOschuwg==}
+  '@tauri-apps/cli-linux-arm64-musl@3.0.0-alpha.7':
+    resolution: {integrity: sha512-i82GFht1ydMHlvk39dTaqmVnzJQrDu266hRRb2wE4f8XE3ae7c2zh/0qNoKQYz01f8FUHxT/f5uVAfILfxeRqQ==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
 
-  '@tauri-apps/cli-linux-x64-gnu@2.2.5':
-    resolution: {integrity: sha512-eaGhTQLr3EKeksGsp2tK/Ndi7/oyo3P53Pye6kg0zqXiqu8LQjg1CgvDm1l+5oit04S60zR4AqlDFpoeEtDGgw==}
+  '@tauri-apps/cli-linux-riscv64-gnu@3.0.0-alpha.7':
+    resolution: {integrity: sha512-hP8cJyHzn+egs2lrb4+eMtWnOskQsbvoV89tLdEdrU1VnRZM4CY6SYolG2TTbAAKZRPihaS5ulMW6oP6chbE/g==}
+    engines: {node: '>= 10'}
+    cpu: [riscv64]
+    os: [linux]
+
+  '@tauri-apps/cli-linux-x64-gnu@3.0.0-alpha.7':
+    resolution: {integrity: sha512-AvJ3NrcEzJZJnTJh5UEpWH/OAzn7V9qHXzXMN2rT8CbGG9b15TTuvm12Z77WB5K+n68z98en6RNXEowQC2+V3Q==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
 
-  '@tauri-apps/cli-linux-x64-musl@2.2.5':
-    resolution: {integrity: sha512-NLAO/SymDxeGuOWWQZCpwoED1K1jaHUvW+u9ip+rTetnxFPLvf3zXthx4QVKfCZLdj2WLQz4cLjHyQdMDXAM+w==}
+  '@tauri-apps/cli-linux-x64-musl@3.0.0-alpha.7':
+    resolution: {integrity: sha512-uWIuuJuZxu42SmmE83fwoGETSPNIkihVmkEICy5hgJ+yBw1aV9M2N/53ucBSqfngS2Agdpx9yzDTjF1DloJTcA==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
 
-  '@tauri-apps/cli-win32-arm64-msvc@2.2.5':
-    resolution: {integrity: sha512-yG5KFbqrHfGjkAQAaaCD4i7cJklBjmMxZ2C92DEnqCOujSsEuLxrwwoKxQ4+hqEHOmF3lyX0vfqhgZcS03H38w==}
+  '@tauri-apps/cli-win32-arm64-msvc@3.0.0-alpha.7':
+    resolution: {integrity: sha512-ymtX9cLihJx2p8bNqGVGSkPITdSE/ANRz1MzyL6XLWUs2FT8D7U9OuHlYOvOvcG0lXA8zNqk7YFzldC0FU4+Tw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [win32]
 
-  '@tauri-apps/cli-win32-ia32-msvc@2.2.5':
-    resolution: {integrity: sha512-G5lq+2EdxOc8ttg3uhME5t9U3hMGTxwaKz0X4DplTG2Iv4lcNWqw/AESIJVHa5a+EB+ZCC8I+yOfIykp/Cd5mQ==}
+  '@tauri-apps/cli-win32-ia32-msvc@3.0.0-alpha.7':
+    resolution: {integrity: sha512-9uQuzGSqKUOB0gi6jIVv2H8RsaKXjlNKpnvtU2McghA2fd9uVRC7/GkIsF2PdYbXbbhx/6PdpvFr6jqdBjr5Sw==}
     engines: {node: '>= 10'}
     cpu: [ia32]
     os: [win32]
 
-  '@tauri-apps/cli-win32-x64-msvc@2.2.5':
-    resolution: {integrity: sha512-vw4fPVOo0rIQIlqw6xUvK2nwiRFBHNgayDE2Z/SomJlQJAJ1q4VgpHOPl12ouuicmTjK1gWKm7RTouQe3Nig0Q==}
+  '@tauri-apps/cli-win32-x64-msvc@3.0.0-alpha.7':
+    resolution: {integrity: sha512-tKqtlTe8uYE/cs9hUAuGs6r6HjxYBGQLrpCFKzkC5ZlLZcf1X9EkoAS6RWrQ64ZCEyV+MubO6uBpO8deilYlmA==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
 
-  '@tauri-apps/cli@2.2.5':
-    resolution: {integrity: sha512-PaefTQUCYYqvZWdH8EhXQkyJEjQwtoy/OHGoPcZx7Gk3D3K6AtGSxZ9OlHIz3Bu5LDGgVBk36vKtHW0WYsWnbw==}
+  '@tauri-apps/cli@3.0.0-alpha.7':
+    resolution: {integrity: sha512-b9LzP7uYVGjg+0w/MT3PKmorpmhUGJRdk9lH0itapnphF90Gn1PSUeeQujvZSzMDd8wa4z7/pUbRdO+Iv4y+nA==}
     engines: {node: '>= 10'}
     hasBin: true
 
-  '@tauri-apps/plugin-fs@2.2.0':
-    resolution: {integrity: sha512-+08mApuONKI8/sCNEZ6AR8vf5vI9DXD4YfrQ9NQmhRxYKMLVhRW164vdW5BSLmMpuevftpQ2FVoL9EFkfG9Z+g==}
+  '@tauri-apps/plugin-fs@3.0.0-alpha.3':
+    resolution: {integrity: sha512-DOAMDKLY7x2mFPrYUZXGnzN6eeynX2czzux0mb6jOnLkpx+JLnm0K7nLjDKe1VI6R7G9Py3j6nnf9hIi49bhiA==}
 
-  '@tauri-apps/plugin-http@2.2.0':
-    resolution: {integrity: sha512-ZY6sIHhgu8hcu6BkkegoiOEbvOsQFSVcK8J7l+g9RNHrkhl5uzpNIytR4R/H50fj7gyG80DJvrXDx/LBo7Easw==}
+  '@tauri-apps/plugin-http@3.0.0-alpha.3':
+    resolution: {integrity: sha512-Mji5ZxiZP3b3ImmgbLjgyRJ7QD1pIlfAWccJs6a72bgL+Tu9Ep5iV8d7ZMJWRhrYD0h/++YXeaGrILWnXCuKuA==}
 
-  '@tauri-apps/plugin-opener@2.2.5':
-    resolution: {integrity: sha512-hHsJ9RPWpZvZEPVFaL+d25gABMUMOf/A6ESXnvf/ii9guTukj58WXsAE/SOysXRIhej7kseRCxnOnIMpSCdUsQ==}
+  '@tauri-apps/plugin-opener@3.0.0-alpha.3':
+    resolution: {integrity: sha512-UnmgVn/8TZmXKf9s6dhX8jvSKsb4mVeefSJ3aL9NxeUwXCvaYRVCDU7hTqmbTAwwxKRmIqZ6h0LeT+5/e4zBAg==}
 
-  '@tauri-apps/plugin-process@2.2.0':
-    resolution: {integrity: sha512-uypN2Crmyop9z+KRJr3zl71OyVFgTuvHFjsJ0UxxQ/J5212jVa5w4nPEYjIewcn8bUEXacRebwE6F7owgrbhSw==}
+  '@tauri-apps/plugin-process@3.0.0-alpha.3':
+    resolution: {integrity: sha512-JVdxEpC8Pc3nGY+3Ai989sYCnDe2LmePxh1dgAMOwsKPfHbf7PA41qrs4GnxCO9iyLJV1GYLxogqAfmaQ8YjdQ==}
 
-  '@tauri-apps/plugin-store@2.2.0':
-    resolution: {integrity: sha512-hJTRtuJis4w5fW1dkcgftsYxKXK0+DbAqurZ3CURHG5WkAyyZgbxpeYctw12bbzF9ZbZREXZklPq8mocCC3Sgg==}
+  '@tauri-apps/plugin-store@3.0.0-alpha.3':
+    resolution: {integrity: sha512-VaI0/d7fINJQvl4X3cZvM/hyZBZGs3QIbYWLT1Si+z8YUdEknOW0RbnLIHcDNz1n0Ogi2sdI4Nf8dsO1Rp+9sQ==}
 
-  '@tauri-apps/plugin-updater@2.3.1':
-    resolution: {integrity: sha512-D1MOWDO1Pqy33gloq0iifny+vwHxMyTshzF0q0bJRwibjL5SXd1xSQwBX24TRug7K0QIu8yOnveQHzI3GcdmfA==}
+  '@tauri-apps/plugin-updater@3.0.0-alpha.3':
+    resolution: {integrity: sha512-7J0W1o7WaZi8H9E9Ixteyf2KE/PgqDGlvT8fzhXoswrCWv8AES7zzwoxLRsK+Uz4tGkEFTqUbz8xyiiJ+N1xUQ==}
 
   '@testing-library/dom@10.4.0':
     resolution: {integrity: sha512-pemlzrSESWbdAloYml3bAJMEfNh1Z7EduzqPKprCH5S341frlpYnUEW0H72dLxa6IsYr+mPno20GiSm+h9dEdQ==}
@@ -4633,74 +4639,78 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.0.2': {}
 
-  '@tauri-apps/api@2.2.0': {}
+  '@tauri-apps/api@3.0.0-alpha.4': {}
 
-  '@tauri-apps/cli-darwin-arm64@2.2.5':
+  '@tauri-apps/cli-darwin-arm64@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-darwin-x64@2.2.5':
+  '@tauri-apps/cli-darwin-x64@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-linux-arm-gnueabihf@2.2.5':
+  '@tauri-apps/cli-linux-arm-gnueabihf@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-linux-arm64-gnu@2.2.5':
+  '@tauri-apps/cli-linux-arm64-gnu@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-linux-arm64-musl@2.2.5':
+  '@tauri-apps/cli-linux-arm64-musl@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-linux-x64-gnu@2.2.5':
+  '@tauri-apps/cli-linux-riscv64-gnu@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-linux-x64-musl@2.2.5':
+  '@tauri-apps/cli-linux-x64-gnu@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-win32-arm64-msvc@2.2.5':
+  '@tauri-apps/cli-linux-x64-musl@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-win32-ia32-msvc@2.2.5':
+  '@tauri-apps/cli-win32-arm64-msvc@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli-win32-x64-msvc@2.2.5':
+  '@tauri-apps/cli-win32-ia32-msvc@3.0.0-alpha.7':
     optional: true
 
-  '@tauri-apps/cli@2.2.5':
+  '@tauri-apps/cli-win32-x64-msvc@3.0.0-alpha.7':
+    optional: true
+
+  '@tauri-apps/cli@3.0.0-alpha.7':
     optionalDependencies:
-      '@tauri-apps/cli-darwin-arm64': 2.2.5
-      '@tauri-apps/cli-darwin-x64': 2.2.5
-      '@tauri-apps/cli-linux-arm-gnueabihf': 2.2.5
-      '@tauri-apps/cli-linux-arm64-gnu': 2.2.5
-      '@tauri-apps/cli-linux-arm64-musl': 2.2.5
-      '@tauri-apps/cli-linux-x64-gnu': 2.2.5
-      '@tauri-apps/cli-linux-x64-musl': 2.2.5
-      '@tauri-apps/cli-win32-arm64-msvc': 2.2.5
-      '@tauri-apps/cli-win32-ia32-msvc': 2.2.5
-      '@tauri-apps/cli-win32-x64-msvc': 2.2.5
+      '@tauri-apps/cli-darwin-arm64': 3.0.0-alpha.7
+      '@tauri-apps/cli-darwin-x64': 3.0.0-alpha.7
+      '@tauri-apps/cli-linux-arm-gnueabihf': 3.0.0-alpha.7
+      '@tauri-apps/cli-linux-arm64-gnu': 3.0.0-alpha.7
+      '@tauri-apps/cli-linux-arm64-musl': 3.0.0-alpha.7
+      '@tauri-apps/cli-linux-riscv64-gnu': 3.0.0-alpha.7
+      '@tauri-apps/cli-linux-x64-gnu': 3.0.0-alpha.7
+      '@tauri-apps/cli-linux-x64-musl': 3.0.0-alpha.7
+      '@tauri-apps/cli-win32-arm64-msvc': 3.0.0-alpha.7
+      '@tauri-apps/cli-win32-ia32-msvc': 3.0.0-alpha.7
+      '@tauri-apps/cli-win32-x64-msvc': 3.0.0-alpha.7
 
-  '@tauri-apps/plugin-fs@2.2.0':
+  '@tauri-apps/plugin-fs@3.0.0-alpha.3':
     dependencies:
-      '@tauri-apps/api': 2.2.0
+      '@tauri-apps/api': 3.0.0-alpha.4
 
-  '@tauri-apps/plugin-http@2.2.0':
+  '@tauri-apps/plugin-http@3.0.0-alpha.3':
     dependencies:
-      '@tauri-apps/api': 2.2.0
+      '@tauri-apps/api': 3.0.0-alpha.4
 
-  '@tauri-apps/plugin-opener@2.2.5':
+  '@tauri-apps/plugin-opener@3.0.0-alpha.3':
     dependencies:
-      '@tauri-apps/api': 2.2.0
+      '@tauri-apps/api': 3.0.0-alpha.4
 
-  '@tauri-apps/plugin-process@2.2.0':
+  '@tauri-apps/plugin-process@3.0.0-alpha.3':
     dependencies:
-      '@tauri-apps/api': 2.2.0
+      '@tauri-apps/api': 3.0.0-alpha.4
 
-  '@tauri-apps/plugin-store@2.2.0':
+  '@tauri-apps/plugin-store@3.0.0-alpha.3':
     dependencies:
-      '@tauri-apps/api': 2.2.0
+      '@tauri-apps/api': 3.0.0-alpha.4
 
-  '@tauri-apps/plugin-updater@2.3.1':
+  '@tauri-apps/plugin-updater@3.0.0-alpha.3':
     dependencies:
-      '@tauri-apps/api': 2.2.0
+      '@tauri-apps/api': 3.0.0-alpha.4
 
   '@testing-library/dom@10.4.0':
     dependencies:

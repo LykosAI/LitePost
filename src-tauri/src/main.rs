@@ -27,6 +27,8 @@ fn configure_webview2_args() {
 #[cfg(not(target_os = "windows"))]
 fn configure_webview2_args() {}
 
+// Chromium relaunches this binary for its helper processes; the attribute handles those before main runs.
+#[cfg_attr(target_os = "linux", tauri_runtime_cef::cef_entry_point)]
 fn main() {
     configure_webview2_args();
     litepost_lib::run()

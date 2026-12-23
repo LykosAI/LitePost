@@ -6,7 +6,6 @@ use serde_json::{Map, Value};
 use std::collections::HashMap;
 use tauri::Emitter;
 use tauri::Url;
-use tauri_plugin_http::reqwest;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::models::{ClientWrapper, PendingOAuthFlows};

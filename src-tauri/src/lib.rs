@@ -25,7 +25,18 @@ pub fn run() {
         flows: Mutex::new(HashMap::new()),
     };
 
+    #[cfg(target_os = "linux")]
+    let runtime = tauri_runtime_cef::Cef::default()
+        // Chromium otherwise loads browser extensions installed system-wide, such as KDE's.
+        .command_line_arg("disable-extensions", None::<String>)
+        // The webview has no cookies or passwords to encrypt. Asking the desktop's wallet for a key
+        // would block the page from loading until the wallet is unlocked.
+        .secret_storage(tauri_runtime_cef::SecretStorage::Mock);
+    #[cfg(not(target_os = "linux"))]
+    let runtime = tauri_runtime_wry::Wry::default();
+
     tauri::Builder::default()
+        .runtime(runtime)
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_fs::init())

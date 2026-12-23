@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Mutex;
-use tauri_plugin_http::reqwest::{self, Client};
+use reqwest::Client;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct RequestOptions {

@@ -1,5 +1,5 @@
 use std::str::FromStr;
-use tauri_plugin_http::reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 
 use crate::models::RequestOptions;
 
