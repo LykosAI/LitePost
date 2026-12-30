@@ -5,7 +5,7 @@ import { useCollectionStore } from "@/store/collections"
 import { useEnvironmentStore } from "@/store/environments"
 import { useUiStore } from "@/store/ui"
 import { cn } from "@/lib/utils"
-import { Beaker, Check, Clock, Folder, History, Plus, Search, Settings, Terminal, Zap } from "lucide-react"
+import { Braces, Check, Clock, Folder, History, Plus, Search, Settings, Terminal, Zap } from "lucide-react"
 
 import { methodTextColors as methodColors } from "@/utils/methodColors"
 
@@ -107,7 +107,7 @@ export function CommandPalette({
         label: env.name,
         icon: isActive
           ? <Check className="h-3.5 w-3.5 text-primary shrink-0" />
-          : <Beaker className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />,
+          : <Braces className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />,
         sub: isActive ? "active" : undefined,
         run: () => setActiveEnvironment(env.id),
       })
@@ -117,7 +117,7 @@ export function CommandPalette({
         kind: "environment",
         key: "e:none",
         label: "No environment",
-        icon: <Beaker className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />,
+        icon: <Braces className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />,
         run: () => setActiveEnvironment(null),
       })
     }
@@ -128,7 +128,7 @@ export function CommandPalette({
       { key: "curl-import", label: "Import cURL…", icon: <Terminal className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />, run: () => openPanel("curl-import"), terms: "import curl paste" },
       { key: "runner", label: "Run collection…", icon: <Zap className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />, run: () => openPanel("runner"), terms: "run collection runner" },
       { key: "collections", label: "Open collections", icon: <Folder className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />, run: () => openPanel("collections"), terms: "open collections saved requests" },
-      { key: "environments", label: "Manage environments", icon: <Beaker className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />, run: () => openPanel("environments"), terms: "manage environments variables" },
+      { key: "environments", label: "Manage environments & variables", icon: <Braces className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />, run: () => openPanel("environments"), terms: "manage environments variables baseurl" },
       { key: "settings", label: "Open settings", icon: <Settings className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />, run: () => openPanel("settings"), terms: "open settings preferences theme" },
     ]
     if (onToggleHistory) {

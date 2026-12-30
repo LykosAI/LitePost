@@ -1,14 +1,22 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Loader2 } from "lucide-react"
 import { fetchJsonViaBackend } from "@/utils/backendFetch"
+import { useEnvironmentStore } from "@/store/environments"
 import { BaseUrlVariableToggle } from "./BaseUrlVariableToggle"
-import { DEFAULT_BASE_URL_VARIABLE } from "./openapiImportShared"
+import { ImportEnvironmentPicker } from "./ImportEnvironmentPicker"
+import {
+  DEFAULT_BASE_URL_VARIABLE,
+  ImportEnvironmentTarget,
+  defaultImportEnvironmentTarget,
+  suggestEnvironmentName,
+} from "./openapiImportShared"
 import { useThemeClass } from "@/hooks/useThemeClass"
 
 interface OpenapiDoc {
+  info?: { title?: string }
   servers?: { url?: string }[]
   [key: string]: unknown
 }
@@ -16,7 +24,12 @@ interface OpenapiDoc {
 interface OpenapiUrlImportModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onImport: (openapiDoc: unknown, baseUrl: string, baseUrlVariable?: string) => void
+  onImport: (
+    openapiDoc: unknown,
+    baseUrl: string,
+    baseUrlVariable?: string,
+    environmentTarget?: ImportEnvironmentTarget
+  ) => void
 }
 
 export function OpenapiUrlImportModal({ open, onOpenChange, onImport }: OpenapiUrlImportModalProps) {
@@ -27,7 +40,22 @@ export function OpenapiUrlImportModal({ open, onOpenChange, onImport }: OpenapiU
   const [detectedServers, setDetectedServers] = useState<string[]>([])
   const [loadedDoc, setLoadedDoc] = useState<OpenapiDoc | null>(null)
   const [useVariable, setUseVariable] = useState(true)
+  // null until the user picks; the default tracks the spec and base URL as they load.
+  const [environmentChoice, setEnvironmentChoice] = useState<ImportEnvironmentTarget | null>(null)
+  const { environments, activeEnvironmentId } = useEnvironmentStore()
   const themeClass = useThemeClass()
+
+  const environmentTarget = useMemo<ImportEnvironmentTarget>(
+    () =>
+      environmentChoice ??
+      defaultImportEnvironmentTarget(
+        environments,
+        activeEnvironmentId,
+        baseUrl,
+        suggestEnvironmentName(loadedDoc?.info?.title, baseUrl)
+      ),
+    [environmentChoice, environments, activeEnvironmentId, baseUrl, loadedDoc]
+  )
 
   const reset = () => {
     setOpenapiUrl("")
@@ -36,6 +64,7 @@ export function OpenapiUrlImportModal({ open, onOpenChange, onImport }: OpenapiU
     setLoadedDoc(null)
     setError(null)
     setUseVariable(true)
+    setEnvironmentChoice(null)
   }
 
   /**
@@ -88,8 +117,18 @@ export function OpenapiUrlImportModal({ open, onOpenChange, onImport }: OpenapiU
       return
     }
 
+    if (useVariable && environmentTarget.kind === "new" && !environmentTarget.name.trim()) {
+      setError("Name the new environment, or pick an existing one.")
+      return
+    }
+
     try {
-      onImport(apiDoc, baseUrl.trim(), useVariable ? DEFAULT_BASE_URL_VARIABLE : undefined)
+      onImport(
+        apiDoc,
+        baseUrl.trim(),
+        useVariable ? DEFAULT_BASE_URL_VARIABLE : undefined,
+        useVariable ? environmentTarget : undefined
+      )
       reset()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to import OpenAPI specification")
@@ -177,6 +216,13 @@ export function OpenapiUrlImportModal({ open, onOpenChange, onImport }: OpenapiU
             onCheckedChange={setUseVariable}
             baseUrl={baseUrl}
           />
+          {useVariable && (
+            <ImportEnvironmentPicker
+              value={environmentTarget}
+              onChange={setEnvironmentChoice}
+              baseUrl={baseUrl}
+            />
+          )}
 
           {error && (
             <p className="text-[12px] text-destructive bg-destructive/10 rounded px-2 py-1.5 break-all leading-snug">

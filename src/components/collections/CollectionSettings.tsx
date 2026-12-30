@@ -4,6 +4,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
@@ -11,13 +12,18 @@ import { useThemeClass } from "@/hooks/useThemeClass"
 import { useEnvironmentStore } from "@/store/environments"
 import { AuthConfigurator } from "@/components/AuthConfigurator"
 import { Collection } from "@/types"
-import { ChevronDown, ChevronRight, Globe, ShieldCheck } from "lucide-react"
+import { authSummary } from "@/utils/collectionAuth"
+import { ChevronDown, ChevronRight, Globe, Plus, ShieldCheck } from "lucide-react"
+import { toast } from "sonner"
 
 const NO_ENVIRONMENT = "__none__"
+const NEW_ENVIRONMENT = "__new__"
 
 interface CollectionSettingsProps {
   collection: Collection
   onUpdateCollection: (collectionId: string, updates: Partial<Collection>) => void
+  /** Start with the auth editor open — used for a just-imported collection. */
+  defaultAuthOpen?: boolean
 }
 
 /**
@@ -28,18 +34,28 @@ interface CollectionSettingsProps {
  * is busywork that scales with the size of the spec. Requests fall back to this
  * unless they set their own; see resolveRequestAuth.
  */
-export function CollectionSettings({ collection, onUpdateCollection }: CollectionSettingsProps) {
+export function CollectionSettings({
+  collection,
+  onUpdateCollection,
+  defaultAuthOpen = false,
+}: CollectionSettingsProps) {
   const themeClass = useThemeClass()
-  const { environments } = useEnvironmentStore()
-  const [showAuth, setShowAuth] = useState(false)
+  const { environments, addEnvironment } = useEnvironmentStore()
+  const [showAuth, setShowAuth] = useState(defaultAuthOpen)
 
-  const authSummary = collection.auth && collection.auth.type !== "none"
-    ? collection.auth.type === "oauth2"
-      ? collection.auth.oauth2?.accessToken
-        ? "OAuth 2.0 · token held"
-        : "OAuth 2.0 · no token yet"
-      : collection.auth.type
-    : "None"
+  const handleEnvironmentChange = (value: string) => {
+    if (value === NEW_ENVIRONMENT) {
+      // Named after the collection, since that is what it exists to serve.
+      // Rename it in Environments if the API spans several.
+      const environmentId = addEnvironment(collection.name || "New Environment")
+      onUpdateCollection(collection.id, { environmentId })
+      toast.success(`Created environment "${collection.name}" — add {{baseUrl}} and friends in Environments`)
+      return
+    }
+    onUpdateCollection(collection.id, {
+      environmentId: value === NO_ENVIRONMENT ? undefined : value,
+    })
+  }
 
   return (
     <div className="mt-3 space-y-2 rounded-lg border border-border/30 bg-muted/10 p-3">
@@ -48,11 +64,7 @@ export function CollectionSettings({ collection, onUpdateCollection }: Collectio
         <span className="text-xs text-muted-foreground shrink-0">Environment</span>
         <Select
           value={collection.environmentId ?? NO_ENVIRONMENT}
-          onValueChange={(value) =>
-            onUpdateCollection(collection.id, {
-              environmentId: value === NO_ENVIRONMENT ? undefined : value,
-            })
-          }
+          onValueChange={handleEnvironmentChange}
         >
           <SelectTrigger
             className="h-7 flex-1 bg-background/50 border-border/40 text-xs"
@@ -67,6 +79,13 @@ export function CollectionSettings({ collection, onUpdateCollection }: Collectio
                 {env.name}
               </SelectItem>
             ))}
+            <SelectSeparator />
+            <SelectItem value={NEW_ENVIRONMENT} className="text-xs">
+              <span className="flex items-center gap-1.5">
+                <Plus className="h-3 w-3" />
+                New environment for this collection
+              </span>
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -91,7 +110,7 @@ export function CollectionSettings({ collection, onUpdateCollection }: Collectio
         <ShieldCheck className="h-3.5 w-3.5 mr-2 text-primary/50" />
         <span className="text-xs text-muted-foreground">Collection auth</span>
         <span className="ml-auto text-[11px] text-muted-foreground/60 font-mono">
-          {authSummary}
+          {authSummary(collection.auth)}
         </span>
       </Button>
 

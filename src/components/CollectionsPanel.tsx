@@ -22,6 +22,8 @@ import { useState, forwardRef, useRef } from "react"
 import { toast } from "sonner"
 import { useThemeClass } from "@/hooks/useThemeClass"
 import { importFromOpenapi } from '@/utils/collection-converter'
+import { authSummary } from '@/utils/collectionAuth'
+import { ImportEnvironmentTarget } from './openapiImportShared'
 import { CollectionCard } from "./collections/CollectionCard"
 import { savedRequestToTab } from "./collections/collectionUtils"
 import { useResizablePanel } from "@/hooks/useResizablePanel"
@@ -50,14 +52,18 @@ export const CollectionsPanel = forwardRef<HTMLDivElement, CollectionsPanelProps
       importFromPostman,
     } = useCollectionStore()
 
-    const { environments, activeEnvironmentId, setActiveEnvironment, setVariable } =
+    const { environments, activeEnvironmentId, setActiveEnvironment, addEnvironment, setVariableIn } =
       useEnvironmentStore()
     const [expandedCollections, setExpandedCollections] = useState<Set<string>>(new Set())
+    // Collections imported this session open with their auth editor showing,
+    // so a spec-derived OAuth config that still needs a client id is in view.
+    const [freshlyImported, setFreshlyImported] = useState<Set<string>>(new Set())
     const [openapiUrlModalOpen, setOpenapiUrlModalOpen] = useState(false)
     const [openapiRawModalOpen, setOpenapiRawModalOpen] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const themeClass = useThemeClass()
-    const { width, isDragging, setIsDragging } = useResizablePanel(600, 450, 0.9, "litepost:collectionsPanelWidth")
+    // Wide enough for the two-column OAuth editor inside a collection card.
+    const { width, isDragging, setIsDragging } = useResizablePanel(760, 520, 0.9, "litepost:collectionsPanelWidth")
     const shouldLogImportErrors =
       typeof import.meta !== "undefined" &&
       Boolean(import.meta.env?.DEV) &&
@@ -211,7 +217,8 @@ export const CollectionsPanel = forwardRef<HTMLDivElement, CollectionsPanelProps
     const handleOpenapiImport = (
       apiDoc: unknown,
       baseUrl: string,
-      baseUrlVariable?: string
+      baseUrlVariable?: string,
+      environmentTarget?: ImportEnvironmentTarget
     ) => {
       try {
         const importedCollections = importFromOpenapi(apiDoc, baseUrl, { baseUrlVariable });
@@ -224,22 +231,48 @@ export const CollectionsPanel = forwardRef<HTMLDivElement, CollectionsPanelProps
 
         // Seed the variable so the collection works immediately, rather than
         // importing 19 requests that all point at an undefined {{baseUrl}}.
-        let variableNote = "";
-        if (baseUrlVariable) {
-          if (activeEnvironmentId) {
-            setVariable(baseUrlVariable, baseUrl);
-            const envName = environments.find((env) => env.id === activeEnvironmentId)?.name
-            variableNote = ` — {{${baseUrlVariable}}} set${envName ? ` in ${envName}` : ""}`;
-          } else {
-            variableNote = ` — set {{${baseUrlVariable}}} in an environment to use it`;
+        // The dialog chose (or named) the environment, so nothing is left for
+        // the user to go and set up afterwards.
+        let environmentNote = "";
+        let environmentId: string | undefined;
+        if (baseUrlVariable && environmentTarget) {
+          if (environmentTarget.kind === "new") {
+            const name = environmentTarget.name.trim();
+            environmentId = addEnvironment(name, { [baseUrlVariable]: baseUrl });
+            environmentNote = ` · created environment "${name}"`;
+          } else if (environments.some((env) => env.id === environmentTarget.id)) {
+            environmentId = environmentTarget.id;
+            setVariableIn(environmentId, baseUrlVariable, baseUrl);
+            const envName = environments.find((env) => env.id === environmentId)?.name;
+            environmentNote = ` · {{${baseUrlVariable}}} set in ${envName ?? "environment"}`;
           }
+          if (environmentId && environmentId !== activeEnvironmentId) {
+            setActiveEnvironment(environmentId);
+          }
+        } else if (baseUrlVariable) {
+          environmentNote = ` — set {{${baseUrlVariable}}} in an environment to use it`;
         }
 
-        importCollections(importedCollections);
+        const linked = environmentId
+          ? importedCollections.map((collection) => ({ ...collection, environmentId }))
+          : importedCollections;
+        importCollections(linked);
+
+        const ids = linked.map((collection) => collection.id);
+        setExpandedCollections((prev) => new Set([...prev, ...ids]));
+        setFreshlyImported((prev) => new Set([...prev, ...ids]));
+
+        const seededAuth = linked.find((collection) => collection.auth && collection.auth.type !== "none")?.auth;
+        const authNote = seededAuth
+          ? ` · ${authSummary(seededAuth).split(" · ")[0]} pre-filled from the spec${
+              seededAuth.type === "oauth2" ? " — add your client ID" : ""
+            }`
+          : "";
+
         setOpenapiUrlModalOpen(false);
         setOpenapiRawModalOpen(false);
         toast.success(
-          `Imported ${requestCount} request${requestCount === 1 ? "" : "s"} from OpenAPI${variableNote}`
+          `Imported ${requestCount} request${requestCount === 1 ? "" : "s"} from OpenAPI${environmentNote}${authNote}`
         );
       } catch (error) {
         if (shouldLogImportErrors) {
@@ -269,7 +302,8 @@ export const CollectionsPanel = forwardRef<HTMLDivElement, CollectionsPanelProps
           <SheetHeader>
             <SheetTitle className="text-foreground">Collections</SheetTitle>
             <SheetDescription>
-              Manage your saved API requests and collections
+              Saved requests, grouped by API. Import an OpenAPI spec or a Postman
+              collection here; {'{{variables}}'} such as the base URL live in Environments.
             </SheetDescription>
           </SheetHeader>
           <div className="flex flex-col h-[calc(100vh-5rem)]">
@@ -347,6 +381,7 @@ export const CollectionsPanel = forwardRef<HTMLDivElement, CollectionsPanelProps
                     onDeleteCollection={deleteCollection}
                     onSelectRequest={handleSelectSavedRequest}
                     onDeleteRequest={deleteRequest}
+                    defaultAuthOpen={freshlyImported.has(collection.id)}
                   />
                 ))}
               </div>

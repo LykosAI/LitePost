@@ -38,8 +38,11 @@ export const EnvironmentPanel = forwardRef<HTMLDivElement, EnvironmentPanelProps
             <div className="absolute left-1 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-12 bg-border/50 group-hover:bg-primary/50 rounded-full transition-colors" />
           </div>
           <SheetHeader>
-            <SheetTitle className="text-foreground">Environment Manager</SheetTitle>
-            <SheetDescription>Manage your environment variables and configurations</SheetDescription>
+            <SheetTitle className="text-foreground">Environments</SheetTitle>
+            <SheetDescription>
+              Named sets of {'{{variables}}'} — base URLs, tokens, IDs — filled in when a request
+              is sent. Switch environments to aim the same collection at dev or prod.
+            </SheetDescription>
           </SheetHeader>
           <div className="h-[calc(100vh-5rem)] pr-4 overflow-y-auto">
             <div className="py-6">

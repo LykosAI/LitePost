@@ -33,3 +33,45 @@ export function resolveRequestAuth(
   return collection?.auth ?? request.auth ?? NO_AUTH
 }
 
+
+const AUTH_TYPE_LABELS: Record<AuthConfig['type'], string> = {
+  none: 'None',
+  basic: 'Basic Auth',
+  bearer: 'Bearer Token',
+  'api-key': 'API Key',
+  oauth2: 'OAuth 2.0',
+}
+
+/**
+ * One-line description of an auth config, for lists and summaries:
+ * "OAuth 2.0 · token held", "API Key", "None".
+ */
+export function authSummary(auth?: AuthConfig): string {
+  if (!auth || auth.type === 'none') return AUTH_TYPE_LABELS.none
+  if (auth.type === 'oauth2') {
+    return auth.oauth2?.accessToken ? 'OAuth 2.0 · token held' : 'OAuth 2.0 · no token yet'
+  }
+  return AUTH_TYPE_LABELS[auth.type] ?? auth.type
+}
+
+/**
+ * Copy an auth config so it can be reused by another collection or request.
+ *
+ * Token state is deliberately dropped. A token is minted for the source's
+ * scope and audience; carrying it across looks like "token held" and then
+ * answers 401 if the target API differs. The configuration — endpoints, client
+ * id, secret, scope — is what people actually retype, so that is what travels.
+ */
+export function cloneAuthForReuse(auth: AuthConfig): AuthConfig {
+  if (auth.type !== 'oauth2' || !auth.oauth2) {
+    return { ...auth }
+  }
+  const {
+    accessToken: _accessToken,
+    refreshToken: _refreshToken,
+    tokenType: _tokenType,
+    expiresAt: _expiresAt,
+    ...config
+  } = auth.oauth2
+  return { ...auth, oauth2: { ...config } }
+}

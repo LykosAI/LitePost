@@ -43,6 +43,8 @@ interface CollectionCardProps {
   onDeleteCollection: (collectionId: string) => void
   onSelectRequest: (request: SavedRequest, collection: Collection) => void
   onDeleteRequest: (collectionId: string, requestId: string) => void
+  /** Open the auth editor as soon as the card expands — see CollectionSettings. */
+  defaultAuthOpen?: boolean
 }
 
 export function CollectionCard({
@@ -56,6 +58,7 @@ export function CollectionCard({
   onDeleteCollection,
   onSelectRequest,
   onDeleteRequest,
+  defaultAuthOpen,
 }: CollectionCardProps) {
   const themeClass = useThemeClass()
   return (
@@ -164,6 +167,7 @@ export function CollectionCard({
         <CollectionSettings
           collection={collection}
           onUpdateCollection={onUpdateCollection}
+          defaultAuthOpen={defaultAuthOpen}
         />
       )}
 

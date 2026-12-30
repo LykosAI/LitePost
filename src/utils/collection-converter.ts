@@ -209,13 +209,131 @@ interface OpenapiOperation {
   requestBody?: { content?: Record<string, unknown> }
 }
 
+interface OpenapiOAuthFlow {
+  authorizationUrl?: string
+  tokenUrl?: string
+  scopes?: Record<string, string>
+}
+
+interface OpenapiSecurityScheme {
+  type?: string
+  scheme?: string
+  name?: string
+  in?: string
+  openIdConnectUrl?: string
+  flows?: {
+    authorizationCode?: OpenapiOAuthFlow
+    clientCredentials?: OpenapiOAuthFlow
+    password?: OpenapiOAuthFlow
+    implicit?: OpenapiOAuthFlow
+  }
+}
+
 /** The slice of an OpenAPI 3.x document the importer actually reads. */
 interface OpenapiDocument {
   openapi?: unknown
   swagger?: unknown
   info?: { title?: string; description?: string }
   paths?: Record<string, Record<string, OpenapiOperation>>
+  components?: { securitySchemes?: Record<string, OpenapiSecurityScheme> }
+  security?: Record<string, string[]>[]
   [key: string]: unknown
+}
+
+/**
+ * Turn the spec's security scheme into a collection auth config.
+ *
+ * A spec that declares OAuth already knows the authorization and token URLs
+ * and the scopes the API expects — the very fields people retype by hand after
+ * importing. Only the client id (and maybe a secret) is left for the user.
+ *
+ * The scheme the document applies globally is preferred; otherwise the first
+ * declared one. Anything LitePost cannot send (mutual TLS, cookie API keys,
+ * implicit-only OAuth) yields nothing rather than a half-configured auth.
+ */
+export function deriveAuthFromSecuritySchemes(doc: unknown): AuthConfig | undefined {
+  if (!doc || typeof doc !== "object") return undefined;
+  const { components, security } = doc as OpenapiDocument;
+  const schemes = components?.securitySchemes;
+  if (!schemes) return undefined;
+
+  const globalName = security?.flatMap((requirement) => Object.keys(requirement ?? {}))
+    .find((name) => name in schemes);
+  const ordered = [
+    ...(globalName ? [globalName] : []),
+    ...Object.keys(schemes).filter((name) => name !== globalName),
+  ];
+
+  for (const name of ordered) {
+    const auth = securitySchemeToAuth(schemes[name]);
+    if (auth) return auth;
+  }
+  return undefined;
+}
+
+function securitySchemeToAuth(scheme: OpenapiSecurityScheme | undefined): AuthConfig | undefined {
+  if (!scheme) return undefined;
+  const scopeList = (flow?: OpenapiOAuthFlow) => Object.keys(flow?.scopes ?? {}).join(" ") || undefined;
+
+  switch (scheme.type) {
+    case "oauth2": {
+      const flows = scheme.flows ?? {};
+      if (flows.authorizationCode?.tokenUrl) {
+        return {
+          type: "oauth2",
+          oauth2: {
+            grantType: "authorization_code",
+            authUrl: flows.authorizationCode.authorizationUrl,
+            tokenUrl: flows.authorizationCode.tokenUrl,
+            scope: scopeList(flows.authorizationCode),
+            clientId: "",
+            usePkce: true,
+          },
+        };
+      }
+      if (flows.clientCredentials?.tokenUrl) {
+        return {
+          type: "oauth2",
+          oauth2: {
+            grantType: "client_credentials",
+            tokenUrl: flows.clientCredentials.tokenUrl,
+            scope: scopeList(flows.clientCredentials),
+            clientId: "",
+          },
+        };
+      }
+      if (flows.password?.tokenUrl) {
+        return {
+          type: "oauth2",
+          oauth2: {
+            grantType: "password",
+            tokenUrl: flows.password.tokenUrl,
+            scope: scopeList(flows.password),
+            clientId: "",
+          },
+        };
+      }
+      return undefined;
+    }
+    case "openIdConnect":
+      if (!scheme.openIdConnectUrl) return undefined;
+      // The discovery document supplies the endpoints — Auto-fill does the rest.
+      return {
+        type: "oauth2",
+        oauth2: { grantType: "authorization_code", discoveryUrl: scheme.openIdConnectUrl, clientId: "", usePkce: true },
+      };
+    case "http": {
+      const httpScheme = scheme.scheme?.toLowerCase();
+      if (httpScheme === "bearer") return { type: "bearer", token: "" };
+      if (httpScheme === "basic") return { type: "basic", username: "", password: "" };
+      return undefined;
+    }
+    case "apiKey":
+      if (!scheme.name || scheme.in === "cookie") return undefined;
+      return { type: "api-key", key: scheme.name, value: "", addTo: scheme.in === "query" ? "query" : "header" };
+    default:
+      return undefined;
+  }
 }
 
 function assertOpenapiDocument(doc: unknown): asserts doc is OpenapiDocument {
@@ -263,6 +381,9 @@ export function importFromOpenapi(
     name: title,
     description,
     requests: [],
+    // Pre-filled from the spec's security scheme so the user adds a client id
+    // rather than rebuilding the whole OAuth config by hand.
+    auth: deriveAuthFromSecuritySchemes(openapiDoc),
     createdAt: new Date(),
     updatedAt: new Date()
   };

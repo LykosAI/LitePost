@@ -113,8 +113,15 @@ describe('OpenapiImportModal', () => {
     fireEvent.change(baseUrlInput, { target: { value: 'https://api.example.com' } })
     fireEvent.click(screen.getByRole('button', { name: /import/i }))
 
-    // Third argument is the {{baseUrl}} variable name, on by default.
-    expect(mockOnImport).toHaveBeenCalledWith({ valid: 'json' }, 'https://api.example.com', 'baseUrl')
+    // Third argument is the {{baseUrl}} variable name, on by default; the
+    // fourth is where it goes — with no environments yet, a new one named
+    // after the API host (the pasted document has no title).
+    expect(mockOnImport).toHaveBeenCalledWith(
+      { valid: 'json' },
+      'https://api.example.com',
+      'baseUrl',
+      { kind: 'new', name: 'api.example.com' }
+    )
     expect(textarea).toHaveValue('')
     expect(baseUrlInput).toHaveValue('')
   })

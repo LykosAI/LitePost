@@ -47,7 +47,7 @@ export function EnvironmentManager() {
         <div>
           <h3 className="text-lg font-medium">Environments</h3>
           <p className="text-sm text-muted-foreground">
-            Manage environment variables for your requests
+            Reference a variable anywhere as {'{{name}}'} — URLs, headers, auth, bodies.
           </p>
         </div>
         <Button

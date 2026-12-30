@@ -2,15 +2,37 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import { useEnvironmentStore } from "@/store/environments"
 import { BaseUrlVariableToggle } from "./BaseUrlVariableToggle"
-import { DEFAULT_BASE_URL_VARIABLE } from "./openapiImportShared"
+import { ImportEnvironmentPicker } from "./ImportEnvironmentPicker"
+import {
+  DEFAULT_BASE_URL_VARIABLE,
+  ImportEnvironmentTarget,
+  defaultImportEnvironmentTarget,
+  suggestEnvironmentName,
+} from "./openapiImportShared"
 import { useThemeClass } from "@/hooks/useThemeClass"
 
 interface OpenapiImportModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onImport: (openapiDoc: unknown, baseUrl: string, baseUrlVariable?: string) => void
+  onImport: (
+    openapiDoc: unknown,
+    baseUrl: string,
+    baseUrlVariable?: string,
+    environmentTarget?: ImportEnvironmentTarget
+  ) => void
+}
+
+/** Best-effort read of the spec title while the user is still pasting. */
+function peekTitle(rawJSON: string): string | undefined {
+  try {
+    const parsed = JSON.parse(rawJSON) as { info?: { title?: unknown } }
+    return typeof parsed?.info?.title === "string" ? parsed.info.title : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export function OpenapiImportModal({ open, onOpenChange, onImport }: OpenapiImportModalProps) {
@@ -18,13 +40,29 @@ export function OpenapiImportModal({ open, onOpenChange, onImport }: OpenapiImpo
   const [baseUrl, setBaseUrl] = useState("")
   const [useVariable, setUseVariable] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [environmentChoice, setEnvironmentChoice] = useState<ImportEnvironmentTarget | null>(null)
+  const { environments, activeEnvironmentId } = useEnvironmentStore()
   const themeClass = useThemeClass()
+
+  const specTitle = useMemo(() => peekTitle(rawJSON), [rawJSON])
+  const environmentTarget = useMemo<ImportEnvironmentTarget>(
+    () =>
+      environmentChoice ??
+      defaultImportEnvironmentTarget(
+        environments,
+        activeEnvironmentId,
+        baseUrl,
+        suggestEnvironmentName(specTitle, baseUrl)
+      ),
+    [environmentChoice, environments, activeEnvironmentId, baseUrl, specTitle]
+  )
 
   const reset = () => {
     setRawJSON("")
     setBaseUrl("")
     setUseVariable(true)
     setError(null)
+    setEnvironmentChoice(null)
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -52,9 +90,19 @@ export function OpenapiImportModal({ open, onOpenChange, onImport }: OpenapiImpo
       return
     }
 
+    if (useVariable && environmentTarget.kind === "new" && !environmentTarget.name.trim()) {
+      setError("Name the new environment, or pick an existing one.")
+      return
+    }
+
     try {
       // The parent owns the success toast (it knows the request count).
-      onImport(apiDoc, baseUrl, useVariable ? DEFAULT_BASE_URL_VARIABLE : undefined)
+      onImport(
+        apiDoc,
+        baseUrl,
+        useVariable ? DEFAULT_BASE_URL_VARIABLE : undefined,
+        useVariable ? environmentTarget : undefined
+      )
       reset()
     } catch (error) {
       setError(error instanceof Error ? error.message : "Failed to import OpenAPI specification")
@@ -100,6 +148,13 @@ export function OpenapiImportModal({ open, onOpenChange, onImport }: OpenapiImpo
             onCheckedChange={setUseVariable}
             baseUrl={baseUrl}
           />
+          {useVariable && (
+            <ImportEnvironmentPicker
+              value={environmentTarget}
+              onChange={setEnvironmentChoice}
+              baseUrl={baseUrl}
+            />
+          )}
           {error && (
             <div className="px-3 py-2 text-sm bg-red-500/10 text-red-400 rounded-lg border border-red-500/20">
               {error}

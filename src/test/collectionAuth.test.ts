@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resolveRequestAuth } from '@/utils/collectionAuth'
+import { authSummary, cloneAuthForReuse, resolveRequestAuth } from '@/utils/collectionAuth'
 import { applyAuthToHeaders, setHeader } from '@/utils/authHeaders'
 import { importFromOpenapi } from '@/utils/collection-converter'
 import { AuthConfig } from '@/types'
@@ -143,5 +143,46 @@ describe('importFromOpenapi base URL parameterization', () => {
   it('does not double up slashes when the base URL has a trailing one', () => {
     const [collection] = importFromOpenapi(spec, 'https://dev-api.corp/', { baseUrlVariable: 'baseUrl' })
     expect(collection.requests[0].url).toBe('{{baseUrl}}/pet/findByStatus')
+  })
+})
+
+describe('cloneAuthForReuse', () => {
+  it('keeps the OAuth configuration but drops token state', () => {
+    const copy = cloneAuthForReuse({
+      type: 'oauth2',
+      oauth2: {
+        grantType: 'client_credentials',
+        tokenUrl: 'https://t',
+        clientId: 'id',
+        clientSecret: 'secret',
+        scope: 's',
+        accessToken: 'tok',
+        refreshToken: 'ref',
+        tokenType: 'Bearer',
+        expiresAt: 1,
+      },
+    })
+    expect(copy).toEqual({
+      type: 'oauth2',
+      oauth2: { grantType: 'client_credentials', tokenUrl: 'https://t', clientId: 'id', clientSecret: 'secret', scope: 's' },
+    })
+  })
+
+  it('returns an independent copy for non-OAuth auth', () => {
+    const copy = cloneAuthForReuse(requestAuth)
+    expect(copy).toEqual(requestAuth)
+    expect(copy).not.toBe(requestAuth)
+  })
+})
+
+describe('authSummary', () => {
+  it('describes each auth type in one line', () => {
+    expect(authSummary(undefined)).toBe('None')
+    expect(authSummary({ type: 'none' })).toBe('None')
+    expect(authSummary({ type: 'basic' })).toBe('Basic Auth')
+    expect(authSummary({ type: 'bearer' })).toBe('Bearer Token')
+    expect(authSummary({ type: 'api-key' })).toBe('API Key')
+    expect(authSummary(collectionAuth)).toBe('OAuth 2.0 · token held')
+    expect(authSummary({ type: 'oauth2', oauth2: { grantType: 'password', clientId: 'c' } })).toBe('OAuth 2.0 · no token yet')
   })
 })

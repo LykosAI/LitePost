@@ -1,5 +1,5 @@
 import { Button } from './ui/button'
-import { X, Minus, Square, Terminal, Zap, Settings, Beaker, Folder, Search } from 'lucide-react'
+import { X, Minus, Square, Terminal, Zap, Settings, Braces, Folder, Search } from 'lucide-react'
 import { useUiStore } from '@/store/ui'
 import icon from '../assets/icon_128.png'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
@@ -201,7 +201,7 @@ export function TitleBar({ currentRequest, onRequestSelect }: TitleBarProps) {
               </Button>
             )}
             <div className="w-px h-4 bg-border/40" />
-            {renderTooltip("Collections",
+            {renderTooltip("Collections — saved requests & API imports",
               <Button
                 variant="ghost"
                 size="sm"
@@ -212,7 +212,7 @@ export function TitleBar({ currentRequest, onRequestSelect }: TitleBarProps) {
                 <Folder className="h-3.5 w-3.5" />
               </Button>
             )}
-            {renderTooltip("Manage environments",
+            {renderTooltip("Environments — {{variables}} such as baseUrl",
               <Button
                 variant="ghost"
                 size="sm"
@@ -220,7 +220,7 @@ export function TitleBar({ currentRequest, onRequestSelect }: TitleBarProps) {
                 aria-label="Environments"
                 onClick={() => openPanel('environments')}
               >
-                <Beaker className="h-3.5 w-3.5" />
+                <Braces className="h-3.5 w-3.5" />
               </Button>
             )}
             {renderTooltip("Settings",

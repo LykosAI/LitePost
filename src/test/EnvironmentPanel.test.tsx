@@ -12,7 +12,7 @@ describe('EnvironmentPanel', () => {
     const onOpenChange = vi.fn()
     render(<EnvironmentPanel open={false} onOpenChange={onOpenChange} />)
 
-    expect(screen.queryByText('Environment Manager')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Environments' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('environment-manager')).not.toBeInTheDocument()
   })
 
@@ -20,7 +20,7 @@ describe('EnvironmentPanel', () => {
     const onOpenChange = vi.fn()
     render(<EnvironmentPanel open={true} onOpenChange={onOpenChange} />)
 
-    expect(screen.getByText('Environment Manager')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Environments' })).toBeInTheDocument()
     expect(screen.getByTestId('environment-manager')).toBeInTheDocument()
   })
 

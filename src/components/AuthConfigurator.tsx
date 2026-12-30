@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input"
 import { AuthConfig, AuthType } from "@/types"
 import { useThemeClass } from "@/hooks/useThemeClass"
 import { OAuthConfigurator } from "./OAuthConfigurator"
+import { AuthCopyMenu } from "./AuthCopyMenu"
 import { VariablePeek } from "./VariablePeek"
 import { ShieldOff, KeyRound, Lock, Key, ShieldCheck } from "lucide-react"
 
@@ -25,8 +26,14 @@ const AUTH_TYPES = [
   { value: 'oauth2', label: 'OAuth 2.0', icon: ShieldCheck },
 ]
 
+const COLLECTION_FLOW_PREFIX = 'collection:'
+
 export function AuthConfigurator({ auth, onAuthChange, flowKey }: AuthConfiguratorProps) {
   const themeClass = useThemeClass()
+  // When editing a collection's own auth, that collection is not a copy source.
+  const ownCollectionId = flowKey?.startsWith(COLLECTION_FLOW_PREFIX)
+    ? flowKey.slice(COLLECTION_FLOW_PREFIX.length)
+    : undefined
   // Every auth field that supports {{var}} substitution, for the peek badge
   const authText = [
     auth.username, auth.password, auth.token, auth.key, auth.value,
@@ -60,6 +67,7 @@ export function AuthConfigurator({ auth, onAuthChange, flowKey }: AuthConfigurat
           })}
         </SelectContent>
         </Select>
+        <AuthCopyMenu onCopy={onAuthChange} excludeCollectionId={ownCollectionId} />
         <VariablePeek text={authText} />
       </div>
 
